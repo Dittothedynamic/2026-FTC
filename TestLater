@@ -80,12 +80,12 @@ public class MecanumTeleOp extends LinearOpMode {
 
             // Back paddles (mapped as triggers): each controls its own intake servo.
             // They move in opposite directions from neutral while pressed.
-            if (gamepad1.left_trigger > 0.1) {
+            if (gamepad1.paddle_left > 0.1) {
                 intakeLeft.setPosition(1.0);
             } else {
                 intakeLeft.setPosition(0.5);
             }
-            if (gamepad1.right_trigger > 0.1) {
+            if (gamepad1.paddle_right > 0.1) {
                 intakeRight.setPosition(0.0);
             } else {
                 intakeRight.setPosition(0.5);
