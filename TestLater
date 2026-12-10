@@ -7,8 +7,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp(name = "Mecanum TeleOp", group = "Competition")
-public class MecanumTeleOp extends LinearOpMode {
+@TeleOp(name = "Meain")
+public class Main extends LinearOpMode {
     @Override
     public void runOpMode() {
         DcMotor frontLeft = hardwareMap.get(DcMotor.class, "frontLeft");
