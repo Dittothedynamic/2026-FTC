@@ -33,8 +33,10 @@ public class AutoMiddle extends LinearOpMode {
         DcMotor feeder = hardwareMap.get(DcMotor.class, "grab");
         Servo shootServo = hardwareMap.get(Servo.class, "shootServo");
 
-        frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
-        backRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        frontLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+        backLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+        frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
+        backRight.setDirection(DcMotorSimple.Direction.FORWARD);
         setDriveBrake();
         setDriveRunMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         shootServo.setPosition(0.0);
