@@ -1,7 +1,8 @@
- package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -20,7 +21,7 @@ public class Main extends LinearOpMode {
 
         Servo intakeLeft = hardwareMap.get(Servo.class, "intakeLeft");
         Servo intakeRight = hardwareMap.get(Servo.class, "intakeRight");
-        Servo shootServo = hardwareMap.get(Servo.class, "shootServo");
+        CRServo shootServo = hardwareMap.get(CRServo.class, "shootServo");
 
         // Reverse wheels according to the actual motor installation.
         frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -35,7 +36,7 @@ public class Main extends LinearOpMode {
         // Start the intake servos at their neutral positions.
         intakeLeft.setPosition(0.0);
         intakeRight.setPosition(0.0);
-        shootServo.setPosition(0.0);
+        shootServo.setPower(0.0);
 
         waitForStart();
 
@@ -90,12 +91,8 @@ public class Main extends LinearOpMode {
                 intakeRight.setPosition(0.5);
             }
 
-            // Left bumper controls the separate shooter servo.
-            if (gamepad1.left_bumper) {
-                shootServo.setPosition(0.7);
-            } else {
-                shootServo.setPosition(0.0);
-            }
+            // Hold the left bumper to spin the continuous-rotation shooter servo.
+            shootServo.setPower(gamepad1.left_bumper ? 1.0 : 0.0);
 
             telemetry.addData("Status", "Running");
             telemetry.addData("Forward", "%.2f", y);
