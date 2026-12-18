@@ -74,12 +74,24 @@ public class AutoMiddle extends LinearOpMode {
         stopDrive();
     }
 
-    private void driveFor(double power, long durationMs) {
-        frontLeft.setPower(power);
-        backLeft.setPower(power);
-        frontRight.setPower(power);
-        backRight.setPower(power);
-        telemetry.addData("Auto drive power", "%.2f", power);
+    private void driveFor(double forward, long durationMs) {
+        driveMecanumFor(forward, 0.0, 0.0, durationMs);
+    }
+
+    private void driveMecanumFor(double forward, double strafe, double rotation, long durationMs) {
+        double denominator = Math.max(
+                Math.abs(forward) + Math.abs(strafe) + Math.abs(rotation),
+                1.0
+        );
+
+        frontLeft.setPower((forward + strafe + rotation) / denominator);
+        backLeft.setPower((forward - strafe + rotation) / denominator);
+        frontRight.setPower((forward - strafe - rotation) / denominator);
+        backRight.setPower((forward + strafe - rotation) / denominator);
+
+        telemetry.addData("Forward", "%.2f", forward);
+        telemetry.addData("Strafe", "%.2f", strafe);
+        telemetry.addData("Rotation", "%.2f", rotation);
         telemetry.addData("Auto drive time ms", durationMs);
         telemetry.update();
         sleep(durationMs);
