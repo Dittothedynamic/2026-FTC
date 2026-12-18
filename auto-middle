@@ -1,1 +1,106 @@
 
+
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
+
+@Autonomous(name = "Auto Middle")
+public class AutoMiddle extends LinearOpMode {
+    private static final double DRIVE_POWER = 0.35;
+    private static final long LEAVE_HOME_MS = 1000;
+    private static final long PARK_MS = 1200;
+
+    private static final double SHOOTER_POWER = -0.55;
+    private static final long SHOOTER_SPINUP_MS = 1500;
+    private static final long FEED_MS = 300;
+    private static final long SHOT_GAP_MS = 450;
+
+    private DcMotor frontLeft;
+    private DcMotor backLeft;
+    private DcMotor frontRight;
+    private DcMotor backRight;
+
+    @Override
+    public void runOpMode() {
+        frontLeft = hardwareMap.get(DcMotor.class, "frontLeft");
+        backLeft = hardwareMap.get(DcMotor.class, "backLeft");
+        frontRight = hardwareMap.get(DcMotor.class, "frontRight");
+        backRight = hardwareMap.get(DcMotor.class, "backRight");
+
+        DcMotor shooter = hardwareMap.get(DcMotor.class, "shootUp");
+        DcMotor feeder = hardwareMap.get(DcMotor.class, "grab");
+        Servo shootServo = hardwareMap.get(Servo.class, "shootServo");
+
+        frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        backRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        setDriveBrake();
+        shootServo.setPosition(0.0);
+
+        telemetry.addLine("Ready: leave home, shoot 4 balls, park");
+        telemetry.update();
+        waitForStart();
+
+        if (isStopRequested()) {
+            stopAll(shooter, feeder);
+            return;
+        }
+
+        driveFor(DRIVE_POWER, LEAVE_HOME_MS);
+        if (!opModeIsActive()) {
+            stopAll(shooter, feeder);
+            return;
+        }
+
+        shooter.setPower(SHOOTER_POWER);
+        sleep(SHOOTER_SPINUP_MS);
+        for (int shot = 0; shot < 4 && opModeIsActive(); shot++) {
+            feeder.setPower(1.0);
+            shootServo.setPosition(0.7);
+            sleep(FEED_MS);
+            shootServo.setPosition(0.0);
+            feeder.setPower(0.0);
+            if (shot < 3) {
+                sleep(SHOT_GAP_MS);
+            }
+        }
+
+        stopAll(shooter, feeder);
+        if (opModeIsActive()) {
+            driveFor(DRIVE_POWER, PARK_MS);
+        }
+        stopDrive();
+    }
+
+    private void driveFor(double power, long durationMs) {
+        frontLeft.setPower(power);
+        backLeft.setPower(power);
+        frontRight.setPower(power);
+        backRight.setPower(power);
+        sleep(durationMs);
+        stopDrive();
+    }
+
+    private void setDriveBrake() {
+        frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+    }
+
+    private void stopDrive() {
+        frontLeft.setPower(0.0);
+        backLeft.setPower(0.0);
+        frontRight.setPower(0.0);
+        backRight.setPower(0.0);
+    }
+
+    private void stopAll(DcMotor shooter, DcMotor feeder) {
+        stopDrive();
+        shooter.setPower(0.0);
+        feeder.setPower(0.0);
+    }
+}
